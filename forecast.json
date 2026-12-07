@@ -1,0 +1,29 @@
+{"updated":"2026-12-06T12:46:00-06:00","updatedText":"Sun Dec 6, 12:46 pm CST",
+"sources":["NWS Corpus Christi point and marine forecasts (Copano, Aransas and Redfish Bays, GMZ236)","NWS Houston/Galveston point and marine forecasts (Galveston Bay, GMZ335) and forecast discussion","NOAA CO-OPS tide predictions 8774770, 8771450, 8772447"],
+"areas":{
+"rockport":{"days":[
+{"d":"2026-12-06","pm":{"dir":"N","ws":15,"wg":21},"rain":0,"thunder":0,"lo":50,"adv":["Small Craft Advisory from 6 PM tonight to noon Monday"],"notes":["Front just passed; north wind building tonight"],"conf":"high"},
+{"d":"2026-12-07","am":{"dir":"N","ws":22,"wg":28},"md":{"dir":"N","ws":18,"wg":26},"pm":{"dir":"N","ws":15,"wg":22},"rain":0,"thunder":0,"lo":50,"adv":["Small Craft Advisory until noon"],"notes":["Strong north wind blowing water out of the bays"],"conf":"high"},
+{"d":"2026-12-08","am":{"dir":"NE","ws":12,"wg":15},"pm":{"dir":"NE","ws":14,"wg":18},"rain":0,"thunder":0,"lo":51,"adv":[],"notes":["Showers possible after midnight"],"conf":"high"},
+{"d":"2026-12-09","am":{"dir":"N","ws":16,"wg":22},"pm":{"dir":"N","ws":15,"wg":21},"rain":30,"thunder":0,"lo":53,"front":true,"adv":[],"notes":["Next front: wind backs from ENE to N overnight; 30% showers before noon"],"conf":"high"},
+{"d":"2026-12-10","am":{"dir":"NW","ws":8,"wg":10},"pm":{"dir":"NW","ws":8,"wg":10},"rain":0,"thunder":0,"lo":47,"adv":[],"notes":["Light NNW wind, cold start (upper 40s)"],"conf":"high"},
+{"d":"2026-12-11","am":null,"pm":null,"rain":0,"thunder":0,"lo":48,"adv":[],"notes":["Sunny, high near 67. NWS hasn't given wind speeds yet"],"conf":"med"},
+{"d":"2026-12-12","am":null,"pm":null,"rain":0,"thunder":0,"lo":58,"adv":[],"notes":["Mostly sunny, high near 72. Wind not given yet; Houston NWS sees a possible front late in the weekend"],"conf":"med"},
+{"d":"2026-12-13","conf":"outlook","notes":["Beyond the NWS forecast. Possible front this weekend, uncertainty high"]},
+{"d":"2026-12-14","conf":"outlook","notes":["Beyond the NWS forecast"]},
+{"d":"2026-12-15","conf":"outlook","notes":["Beyond the NWS forecast"]}]},
+"galveston":{"days":[
+{"d":"2026-12-06","pm":{"dir":"NW","ws":12,"wg":20},"rain":20,"thunder":0,"lo":47,"adv":["Small Craft Advisory 9 PM tonight to noon Monday","Wind Advisory for the barrier islands tonight into Monday morning"],"notes":["Front exiting; 20% showers before 2 PM"],"conf":"high"},
+{"d":"2026-12-07","am":{"dir":"N","ws":26,"wg":35},"md":{"dir":"N","ws":20,"wg":28},"pm":{"dir":"N","ws":15,"wg":22},"rain":0,"thunder":0,"lo":45,"adv":["Small Craft Advisory until noon","Wind Advisory for the barrier islands until morning"],"notes":["NWS expects a low tide near -0.5 ft MLLW; low water likely"],"conf":"high","setdown":-0.3},
+{"d":"2026-12-08","am":{"dir":"NE","ws":10,"wg":14},"pm":{"dir":"NE","ws":14,"wg":18},"rain":0,"thunder":0,"lo":45,"adv":[],"notes":["A coastal low may form Tuesday night"],"conf":"high"},
+{"d":"2026-12-09","am":{"dir":"N","ws":15,"wg":22},"pm":{"dir":"N","ws":15,"wg":22},"rain":50,"thunder":0,"lo":41,"front":true,"adv":["Caution flags or advisories possible behind the front"],"notes":["Cold front with widespread rain, heaviest near the coast; highs in the 50s"],"conf":"high"},
+{"d":"2026-12-10","am":{"dir":"NW","ws":12,"wg":16},"pm":{"dir":"NW","ws":12,"wg":16},"rain":0,"thunder":0,"lo":39,"adv":[],"notes":["Sunny but cold; inland lows in the 30s"],"conf":"high"},
+{"d":"2026-12-11","am":null,"pm":null,"rain":0,"thunder":0,"lo":39,"adv":[],"notes":["Sunny. NWS hasn't given wind speeds yet"],"conf":"med"},
+{"d":"2026-12-12","am":null,"pm":null,"rain":50,"thunder":50,"lo":53,"adv":[],"notes":["50% showers and thunderstorms; possible front later in the weekend (uncertainty high)"],"conf":"med"},
+{"d":"2026-12-13","conf":"outlook","notes":["Beyond the NWS forecast. Possible front, uncertainty high"]},
+{"d":"2026-12-14","conf":"outlook","notes":["Beyond the NWS forecast"]},
+{"d":"2026-12-15","conf":"outlook","notes":["Beyond the NWS forecast"]}]}},
+"tides":{
+"R":{"id":"8774770","name":"Rockport","p":[["2026-12-06 00:20",0.351],["2026-12-06 11:01",-0.093],["2026-12-07 00:36",0.357],["2026-12-07 11:42",-0.119],["2026-12-08 01:03",0.351],["2026-12-08 12:24",-0.131],["2026-12-09 01:41",0.337],["2026-12-09 13:07",-0.137],["2026-12-10 02:25",0.321],["2026-12-10 13:51",-0.14],["2026-12-11 03:11",0.304],["2026-12-11 14:33",-0.144],["2026-12-12 03:54",0.284],["2026-12-12 15:13",-0.147],["2026-12-13 04:33",0.255],["2026-12-13 15:46",-0.143],["2026-12-14 05:07",0.214],["2026-12-14 16:13",-0.131],["2026-12-15 05:32",0.158],["2026-12-15 16:31",-0.107]]},
+"G":{"id":"8771450","name":"Galveston Pier 21","p":[["2026-12-06 08:15",-0.301],["2026-12-06 16:52",1.471],["2026-12-07 08:46",-0.397],["2026-12-07 17:28",1.485],["2026-12-08 09:17",-0.444],["2026-12-08 18:02",1.456],["2026-12-09 09:50",-0.455],["2026-12-09 18:38",1.4],["2026-12-10 10:26",-0.437],["2026-12-10 19:21",1.335],["2026-12-10 21:40",1.304],["2026-12-10 23:43",1.315],["2026-12-11 11:03",-0.396],["2026-12-12 00:17",1.278],["2026-12-12 11:42",-0.33],["2026-12-13 00:07",1.22],["2026-12-13 12:20",-0.235],["2026-12-13 21:39",1.18],["2026-12-14 12:56",-0.105],["2026-12-14 22:00",1.127],["2026-12-15 13:32",0.063],["2026-12-15 22:13",1.064]]},
+"F":{"id":"8772447","name":"Freeport Harbor Channel","p":[["2026-12-06 07:04",-0.276],["2026-12-06 15:47",1.862],["2026-12-07 07:32",-0.374],["2026-12-07 16:29",1.897],["2026-12-08 08:03",-0.424],["2026-12-08 17:07",1.887],["2026-12-09 08:37",-0.437],["2026-12-09 17:45",1.846],["2026-12-10 09:15",-0.422],["2026-12-10 18:24",1.787],["2026-12-11 09:56",-0.382],["2026-12-11 19:09",1.718],["2026-12-12 10:36",-0.312],["2026-12-12 19:54",1.641],["2026-12-13 11:13",-0.202],["2026-12-13 20:27",1.548],["2026-12-14 11:49",-0.044],["2026-12-14 20:47",1.436],["2026-12-15 12:28",0.164],["2026-12-15 20:55",1.313]]}}}
