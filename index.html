@@ -48,6 +48,9 @@ button{font:inherit;color:inherit}
 .day .bar{display:flex;height:7px;margin:6px -8px 0}.day .bar i{display:block}
 .day.out{opacity:.75}.day.man{width:84px}
 .fcinfo{font-size:14px;margin-top:8px}.fcinfo .adv{color:var(--no);font-weight:700}
+.dc h3{font-size:19px;margin:4px 0 6px}.dc p{margin:6px 0 0}.dc .mu{color:var(--mut)}.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;margin:6px 0 10px}.dg span{display:block;font-size:12px;color:var(--mut)}.dg b{font-size:16px;line-height:1.25;display:block}
+.dc table{width:100%;border-collapse:collapse;font-size:14px}.dc th,.dc td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.dc thead th{border:0;font-size:12px;color:var(--mut);font-weight:600;padding:2px 6px}.dc tr.on{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.tb{margin-top:12px}.tb svg{display:block;width:100%;height:64px;margin:4px 0}.hl{display:flex;flex-wrap:wrap;gap:2px 16px}
 details.man{margin-top:12px}details.man>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:var(--acc)}
 .strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:6px}
 .strip div{text-align:center;font-size:11px;color:var(--mut)}.strip span{display:block;height:12px;border-radius:3px;margin-top:2px;cursor:pointer;border:0;width:100%;padding:0}
@@ -178,7 +181,7 @@ let st={area:'rockport',dir:'SE',ws:10,wg:14,front:false,tl:0.4,stage:'rising',f
 try{Object.assign(st,JSON.parse(localStorage.getItem('gheenoe')||'{}'))}catch(e){}
 if(st.area!=='rockport'&&st.area!=='galveston')st.area='galveston';
 const $=id=>document.getElementById(id);
-const fmt=v=>(v>0?'+':'')+v.toFixed(1)+' ft';const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'')+v.toFixed(1))+' ft';const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // rose
 const order=['NW','N','NE','W',null,'E','SW','S','SE'];
 $('rose').innerHTML=order.map(d=>d?`<button data-d="${d}" aria-label="Wind from ${d}">${d}</button>`:`<div class="c">wind<br>from</div>`).join('');
@@ -387,9 +390,22 @@ function render(){
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){st.mode='manual';$('man').open=true}else{st.mode='fc';st.day=+b.dataset.i;const dy=dayList()[st.day];if(dy&&!dayWind(dy,st.win)&&(dy.am||dy.md||dy.pm))st.win=dy.am?'am':dy.md?'md':'pm'}closePop();render()});
 $('wins').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.mode='fc';st.win=b.dataset.w;const sel=selI;render();if(sel!=null)openPop(sel)}});
 function dayBar(di){const sm=st.mode;st.mode='fc';const s=SP[st.area];const best=s.map(p=>{let b='u';for(const w of ['am','md','pm']){const r=rate(p,cond(p,di,w)).r;if(r==='g'){b='g';break}if(r==='y')b='y';else if(r==='r'&&b==='u')b='r'}return b});const n={g:0,y:0,r:0,u:0};best.forEach(b=>n[b]++);st.mode=sm;return n}
+function sun(ds){const[y,m,d]=ds.split('-').map(Number);const n=Math.round((new Date(y,m-1,d)-new Date(y,0,0))/864e5);const[la,lo]=st.area==='rockport'?[28.03,-97.04]:[29.15,-95.1],R=Math.PI/180,g=2*Math.PI/365*(n-.5);
+  const q=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),c=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g);
+  const h=Math.acos(Math.cos(90.833*R)/(Math.cos(la*R)*Math.cos(c))-Math.tan(la*R)*Math.tan(c))/R;const f=x=>clk(Date.UTC(y,m-1,d)+(720-4*(lo+x*h)-q)*6e4);return[f(1),f(-1)]}
+const clk=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}).toLowerCase();
+function tideBox(k,d){const b=pd(d.d+' 00:00'),T=TIDE[k];if(!T)return'';const hl=T.map((p,i)=>{const o=T[i+1]||T[i-1];return{t:p[0],v:p[1],hi:p[1]>o[1]}}).filter(p=>p.t>=b&&p.t<b+864e5);
+  const pts=[];for(let h=0;h<=24;h+=.5){const v=lvAt(k,b+h*36e5);if(v!=null)pts.push([h,v])}if(!pts.length)return'';const vs=pts.map(p=>p[1]),mn=Math.min(...vs,0)-.15,mx=Math.max(...vs,0)+.15,X=h=>h/24*300,Y=v=>62-(v-mn)/(mx-mn)*56,w=WIN[st.win];
+  return`<div class="tb"><b>Tide, ${esc(FC.tides[k].name)}</b><svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><rect x="${X(w[0])}" y="0" width="${X(w[1]-w[0])}" height="64" fill="var(--acc)" opacity=".16"/><line x1="0" x2="300" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><path d="M${pts.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="hl">${hl.map(p=>`<span>${p.hi?'High':'Low'} <b>${fmt(p.v)}</b> ${clk(p.t)}</span>`).join('')||'<span>No high or low this day</span>'}</div></div>`}
+function dayCard(d,sd){const out=d.conf==='outlook',nt=d.notes||[],hm=nt.join(' ').match(/\bhighs? (?:in the |near |around |from the )?([^.;,]+)/i),hi=d.hi||(hm&&hm[1]),s=sun(d.d),any=d.am||d.md||d.pm,k=mainSt(),old=w=>pd(d.d+' 00:00')+WIN[w][1]*36e5<Date.now();
+  const row=w=>{const x=d[w],tr=winTide(k,d.d,w),on=w===st.win,y=dayWind(d,w);return`<tr class="${on?'on':''}"><th scope="row">${WIN[w][2]}</th><td>${x&&x.t!=null?x.t+'°':'–'}</td><td>${x?`${esc(x.dir)} ${x.ws}, gusts ${x.wg}`:old(w)?'Past':y?`${esc(y.dir)} ${y.ws}, gusts ${y.wg}`:any?'Past':'Not out yet'}</td><td>${tr?fmt(tr.mn)+', '+tr.stg:'–'}</td></tr>`};
+  const cell=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+  return`<div class="dc"><h3>${dLab(d.d,true)}</h3>${(d.adv||[]).map(a=>`<div class="adv">${esc(a)}</div>`).join('')}<div class="dg">${cell('Conditions',d.sky?esc(d.sky):out?'Beyond the forecast':'See notes')}${cell('High',hi?esc(hi)+(/\d$/.test(hi)?'°F':''):'Not out yet')}${cell('Morning low',d.lo!=null?d.lo+'°F':'Not out yet')}${cell('Rain',d.rain!=null?d.rain+'%'+(d.thunder?', storms possible':''):'Not out yet')}${cell('Sunrise / sunset',s[0]+' / '+s[1])}${d.front?cell('Front','Passing this day'):''}</div>
+  <table><thead><tr><th></th><th>Temp</th><th>Wind (mph)</th><th>Lowest tide</th></tr></thead><tbody>${['am','md','pm'].map(row).join('')}</tbody></table>${tideBox(k,d)}${st.area==='galveston'?tideBox('F',d):''}
+  ${sd?`<p>Wind could shift the water about ${fmt(sd)} from the predicted tide (estimated).</p>`:''}${d.lo!=null&&d.lo<=50&&!old('am')?'<p>Cold morning. Wear the PFD and dress for falling in.</p>':''}${nt.map(n=>`<p>${esc(n)}</p>`).join('')}${d.conf==='med'?'<p class="mu">Less certain: this far out, numbers can change a lot.</p>':''}</div>`}
 function renderFC(){
   const D=dayList();
-  $('fcstamp').textContent='Forecast pulled '+FC.updatedText+' · NWS + NOAA tides';
+  $('fcstamp').textContent='Forecast pulled '+FC.updatedText+' · NWS + '+((FC.sources||[]).some(s=>/windy/i.test(s))?'windy.app + ':'')+'NOAA tides';
   $('days').innerHTML=D.map((d,i)=>{const n=dayBar(i);const tot=n.g+n.y+n.r+n.u||1;const w=dayWind(d,'am')||dayWind(d,'pm');const hz=d.conf==='outlook'?'Outlook only':(d.thunder>=40?'Storms':(d.adv&&d.adv.length?'Advisory':(d.front?'Front':(d.rain>=40?'Rain':''))));
     return`<button class="day${d.conf==='outlook'?' out':''}" data-i="${i}" aria-pressed="${st.mode==='fc'&&st.day===i}"><b>${dLab(d.d)}</b><span class="w">${w?esc(w.dir)+' '+w.ws+'–'+w.wg:(d.conf==='outlook'?'No wind yet':'Wind TBD')}</span><br>${n.g} go<div class="hz">${hz}</div><div class="bar"><i style="width:${n.g/tot*100}%;background:var(--go)"></i><i style="width:${n.y/tot*100}%;background:var(--maybe)"></i><i style="width:${n.r/tot*100}%;background:var(--no)"></i><i style="width:${n.u/tot*100}%;background:#8a969c"></i></div></button>`}).join('')+`<button class="day man" data-m="1" aria-pressed="${st.mode!=='fc'}"><b>Manual</b>Set wind & tide yourself</button>`;
   document.querySelectorAll('#wins button').forEach(b=>{b.setAttribute('aria-pressed',st.mode==='fc'&&b.dataset.w===st.win)});
@@ -397,15 +413,7 @@ function renderFC(){
   const d=D[st.day];const wd=dayWind(d,st.win);const tr=winTide(mainSt(),d.d,st.win);const sd=d.conf==='outlook'?0:setdown(d,wd);
   // sync controls for display
   if(wd){st.dir=wd.dir;st.ws=wd.ws;st.wg=wd.wg}st.front=!!d.front;if(tr){st.tl=Math.round((tr.mn+sd)*10)/10;st.stage=tr.stg}
-  const parts=[`<b>${dLab(d.d,true)}, ${WIN[st.win][2].toLowerCase()}</b>`];
-  if(d.conf==='outlook')parts.push('Beyond the NWS forecast, so spots show grey. Tides are still predicted.');
-  else if(!wd&&(d.am||d.md||d.pm))parts.push('No forecast for this time slot (already past). Pick another.');
-  else parts.push(wd?`Wind ${esc(wd.dir)} ${wd.ws} mph, gusts ${wd.wg}`:'Wind speeds not issued yet (likely light)');
-  if(tr)parts.push(`${FC.tides[mainSt()].name} tide ${fmt(tr.mn)} to ${fmt(tr.mx)}, ${tr.stg}${sd?`; about ${fmt(sd)} from wind (estimated)`:''}`);
-  if(d.rain)parts.push(`${d.rain}% rain${d.thunder?', thunderstorms possible':''}`);
-  if(d.lo!=null&&d.lo<=50)parts.push(`Cold: lows near ${d.lo}°F. Wear the PFD and dress for falling in`);
-  const adv=(d.adv||[]).map(a=>`<span class="adv">${esc(a)}</span>`);
-  $('fcinfo').innerHTML=parts.join(' · ')+(adv.length?'<br>'+adv.join('<br>'):'')+((d.notes||[]).length?'<br>'+d.notes.map(esc).join('<br>'):'');
+  $('fcinfo').innerHTML=dayCard(d,sd);
 }
 $('groups').addEventListener('click',e=>{const b=e.target.closest('.it');if(b){openPop(+b.dataset.i);$('wrap').scrollIntoView({behavior:'smooth',block:'start'})}});
 if(st.mode==='fc'&&(st.day==null||!dayList()[st.day]||st._fcv!==FC.updated)){pickDefault();st._fcv=FC.updated}
