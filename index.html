@@ -157,7 +157,7 @@ h2{font-size:22px;margin:22px 0 4px}
 <h2>About the unscouted spots</h2>
 <p class="fine">Spots labeled "Unscouted" aren't from any guide, report or listing. I picked them from the shape of the coastline: sheltered pockets, coves and cuts at least 2 km from the known spots and away from ship channels and industrial waterfront. Their wind shelter is measured from how much open water lies upwind in each direction, and their water needs are rough guesses. Some will be great and some will be mud or too shallow to run. Scout them on satellite first, and don't step ashore: tidal bay water is public, but nearby land and islands may be private or refuge.</p>
 <h2>How the 10-day planner works</h2>
-<p class="fine">Each day uses the National Weather Service forecast: bay winds and gusts, advisories, fronts, rain and thunderstorm chances, and cold. It also uses NOAA's predicted tides for that window. For each window the planner uses the <b>lowest</b> predicted water, because that's when you'd get stuck. On strong north winds it subtracts an estimated 0.3–0.5 ft for water blown out of the bays (or uses the NWS number when the discussion gives one). Thunderstorm chances of 40% or more rule out open-water runs, and a front marks open runs no-go. The NWS forecast only covers about 7 days, so the later days show grey with tides only until the forecast reaches them. Spot ratings in the list and on the map follow the selected day and time; tap any spot to see its whole 10 days.</p>
+<p class="fine">Wind, gusts, temperature, rain and sky come from <b>windy.app</b> (GFS27 model, hourly table). Each time slot uses the average wind and the highest gust across its hours. Galveston + Freeport is split in three so each spot gets its own wind: the Freeport side (Christmas, Bastrop, Drum and Chocolate Bays), West Bay, and upper Galveston Bay. Water levels come from NOAA's predicted tides, and each window uses the <b>lowest</b> predicted water, because that's when you'd get stuck. On strong north winds it subtracts an estimated 0.3–0.5 ft for water blown out of the bays. A front only counts against the part of the day it passes. Heavy rain caps a spot at maybe. Windows with no wind forecast show grey. <b>windy.app's numbers here don't include lightning or NWS advisories</b>, so check those before you launch. It's a model, so past about 5 days expect it to change.</p>
 <h2>How runs are plotted</h2>
 <p class="fine"><b>Mainland ramps first.</b> Every spot launches from the closest mainland ramp. An island ramp (Port A, Galveston Island, Follet's Island) is picked only when the best mainland run would be over 15 miles and the island ramp cuts it at least in half, and the spot says so. Any run over 9 miles counts as an open-water run in the ratings. You can pick from the closest few ramps in the spot details.</p>
 <p class="fine"><b>Ramp locations</b> come from Texas Parks and Wildlife's access-site list where available, otherwise from mapped boat ramps. Only real trailer ramps are shown; paddle-only access points are left out. I removed ramps I couldn't confirm (Lighthouse Lakes paddling access, Redfish Camp, Egery Island, Stingaree, Quintana, Bridge Bait, FM 2918, Cedar Lake Creek). Still, check the pin on satellite before you drive.</p>
@@ -239,7 +239,10 @@ function winTide(k,ds,w){const[y,m,d]=ds.split('-').map(Number);const b0=new Dat
 const fOK=p=>st.filt==='all'||(st.filt==='guess'?!!p.guess:st.filt==='pole'?!!p.pole:p.kind===st.filt);
 const stOf=p=>st.area==='rockport'?'R':(p.lng<-95.1?'F':'G');
 const mainSt=()=>st.area==='rockport'?'R':'G';
-const dayWind=(day,w)=>day[w]||(w==='md'?(day.pm||day.am):null)||null;
+const zoneOf=p=>st.area!=='galveston'?null:p.lng<-95.1?'F':p.lat<29.35?'W':'G';
+const ZN={F:'Freeport side',W:'West Bay',G:'Upper Galv. Bay'};
+const dayWind=(day,w,z)=>{const s=(z&&day.zones&&day.zones[z])||day;return s[w]||(w==='md'?(s.pm||s.am):null)||null};
+const frontIn=(day,w)=>!!day.front&&(!day.frontW||day.frontW.includes(w));
 function setdown(day,wd){if(day.setdown!=null)return day.setdown;if(!wd)return 0;const n=['N','NE','NW'].includes(wd.dir);if(n&&wd.ws>=20)return-0.5;if(n&&wd.ws>=15)return-0.3;if(['S','SE','E'].includes(wd.dir)&&wd.ws>=15)return 0.2;return 0}
 const dayList=()=>FC.areas[st.area].days;
 const dLab=(ds,long)=>{const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',long?{weekday:'long',month:'short',day:'numeric'}:{weekday:'short',day:'numeric'})};
@@ -248,11 +251,11 @@ function cond(p,di=st.day,w=st.win){
   const day=dayList()[di];if(!day)return{na:true};
   const t=winTide(stOf(p),day.d,w);
   if(day.conf==='outlook')return{outlook:true,day,tr:t,tl:t?t.mn:null,stage:t?t.stg:'slack'};
-  let wd=dayWind(day,w);const anyW=day.am||day.md||day.pm;
+  let wd=dayWind(day,w,zoneOf(p));const anyW=day.am||day.md||day.pm;
   if(!wd&&anyW)return{na:true,day};
-  const unk=!wd;if(unk)wd={dir:null,ws:8,wg:10};
+  if(!wd)return{outlook:true,day,tr:t,tl:t?t.mn:null,stage:t?t.stg:'slack'};const unk=false;
   const sd=setdown(day,wd);
-  return{dir:wd.dir,ws:wd.ws,wg:wd.wg,front:!!day.front,tl:t?t.mn+sd:null,sd,stage:t?t.stg:'slack',rain:day.rain||0,thunder:day.thunder||0,unk,day,tr:t};
+  return{dir:wd.dir,ws:wd.ws,wg:wd.wg,front:frontIn(day,w),mm:wd.mm||0,tl:t?t.mn+sd:null,sd,stage:t?t.stg:'slack',rain:day.rain||0,thunder:day.thunder||0,unk,day,tr:t};
 }
 function pickDefault(){const ds=dayList().map(d=>d.d);const n=new Date();const today=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;let i=ds.indexOf(today);if(i<0)i=ds.findIndex(d=>d>today);if(i<0)i=0;st.day=i;const h=n.getHours();st.win=(i===ds.indexOf(today))?(h<11?'am':h<14?'md':'pm'):'am'}
 
@@ -265,7 +268,7 @@ function rate(p,c=cond(p)){
     if(c.stage==='falling'&&lv<m+0.5&&p.kind==='lake')return{t:'y',tw:`Falling tide could trap you behind the gut (${fmt(lv)})`};
     return{t:'g',tw:`Enough water: about ${fmt(lv)}, needs ${fmt(m)}`}};
   if(c.na)return{r:'u',why:'No forecast for this time slot (already past)',tw:'',t:'u',prime:false,c};
-  if(c.outlook){const T=tideTxt();return{r:'u',why:'Beyond the NWS forecast, so no wind or weather yet',tw:'Predicted tide only: '+T.tw,t:T.t,prime:false,c}}
+  if(c.outlook){const T=tideTxt();return{r:'u',why:'No wind forecast yet',tw:'Predicted tide only: '+T.tw,t:T.t,prime:false,c}}
   const eff=Math.max(c.ws,c.wg-3)*(st.crew===2?1.15:1),open=p.run==='open';
   const sh=c.dir?+p.sh[DIRS.indexOf(c.dir)]:Math.min(...p.sh.split('').map(Number));
   let r,why;
@@ -279,6 +282,7 @@ function rate(p,c=cond(p)){
   if(c.front){if(open){r='r';why='Front passing; don\'t get caught on an open crossing'}else if(r==='g'){r='y';why+='; front passing, stay close'}}
   if(c.thunder>=40){if(open||r==='r'){r='r';why='Thunderstorms possible; no open crossings'}else{r='y';why+='; lightning risk, stay near the ramp'}}
   if(c.rain>=50&&open&&r==='g'){r='y';why+='; rain and low visibility on the crossing'}
+  if(c.mm>=5&&r==='g'){r='y';why+='; heavy rain, lightning possible'}
   const low=p.low&&['N','NE','NW'].includes(c.dir)&&eff>=13;
   const fu=fuelOf(p);if(fu){if(fu.gal>st.tank/2){r='r';why='Not enough fuel for the round trip with a safe reserve'}else if(fu.gal>st.tank/3&&r==='g'){r='y';why+='; round trip uses over a third of your tank'}}
   const T=tideTxt();
@@ -375,8 +379,8 @@ function render(){
   $('boatsum').textContent=`${st.crew} aboard · ${st.tank} gal · ${st.mph} mph`;
   renderFC();
   const s=SP[st.area],rs=s.map((p,i)=>({p,i,...rate(p)})).filter(x=>fOK(x.p));const n={g:0,y:0,r:0,u:0};rs.forEach(x=>n[x.r]++);
-  const eff=Math.max(st.ws,st.wg-3);
-  let v=(st.mode==='fc'&&n.u===rs.length)?'No forecast for this slot yet, so spots are grey. Tides are still predicted.':eff>19?'Stay home. That\'s too much wind for a 15\' Gheenoe anywhere.':eff<=8?'Light wind. A great day to make the long runs.':`${n.g} go, ${n.y} maybe, ${n.r} no-go. Fish the spots where the ${st.dir} wind is coming off land.`;
+  const zw=st.mode==='fc'&&dayList()[st.day].zones?Object.keys(ZN).map(z=>dayWind(dayList()[st.day],st.win,z)).filter(Boolean).map(x=>Math.max(x.ws,x.wg-3)):[];const eff=Math.max(st.ws,st.wg-3),hiE=Math.max(eff,...zw),loE=Math.min(eff,...zw);
+  let v=(st.mode==='fc'&&n.u===rs.length)?'No forecast for this slot yet, so spots are grey. Tides are still predicted.':loE>19?'Stay home. That\'s too much wind for a 15\' Gheenoe anywhere.':hiE<=8&&n.g?'Light wind. A great day to make the long runs.':`${n.g} go, ${n.y} maybe, ${n.r} no-go.${n.g?` Fish the spots where the ${st.dir} wind is coming off land.`:''}`;
   const dry=rs.filter(x=>x.t==='r').length,pr=rs.filter(x=>x.prime&&x.r!=='r').length;
   if(dry)v+=` ${dry} spot${dry>1?'s are':' is'} too skinny${st.mode==='fc'?' at this window\'s lowest water':' at '+fmt(st.tl)}.`;
   if(pr)v+=` ${pr} spot${pr>1?'s are':' is'} on a prime ${st.stage} tide (★).`;
@@ -398,21 +402,21 @@ function tideBox(k,d){const b=pd(d.d+' 00:00'),T=TIDE[k];if(!T)return'';const hl
   const pts=[];for(let h=0;h<=24;h+=.5){const v=lvAt(k,b+h*36e5);if(v!=null)pts.push([h,v])}if(!pts.length)return'';const vs=pts.map(p=>p[1]),mn=Math.min(...vs,0)-.15,mx=Math.max(...vs,0)+.15,X=h=>h/24*300,Y=v=>62-(v-mn)/(mx-mn)*56,w=WIN[st.win];
   return`<div class="tb"><b>Tide, ${esc(FC.tides[k].name)}</b><svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><rect x="${X(w[0])}" y="0" width="${X(w[1]-w[0])}" height="64" fill="var(--acc)" opacity=".16"/><line x1="0" x2="300" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><path d="M${pts.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="hl">${hl.map(p=>`<span>${p.hi?'High':'Low'} <b>${fmt(p.v)}</b> ${clk(p.t)}</span>`).join('')||'<span>No high or low this day</span>'}</div></div>`}
 function dayCard(d,sd){const out=d.conf==='outlook',nt=d.notes||[],hm=nt.join(' ').match(/\bhighs? (?:in the |near |around |from the )?([^.;,]+)/i),hi=d.hi||(hm&&hm[1]),s=sun(d.d),any=d.am||d.md||d.pm,k=mainSt(),old=w=>pd(d.d+' 00:00')+WIN[w][1]*36e5<Date.now();
-  const row=w=>{const x=d[w],tr=winTide(k,d.d,w),on=w===st.win,y=dayWind(d,w);return`<tr class="${on?'on':''}"><th scope="row">${WIN[w][2]}</th><td>${x&&x.t!=null?x.t+'°':'–'}</td><td>${x?`${esc(x.dir)} ${x.ws}, gusts ${x.wg}`:old(w)?'Past':y?`${esc(y.dir)} ${y.ws}, gusts ${y.wg}`:any?'Past':'Not out yet'}</td><td>${tr?fmt(tr.mn)+', '+tr.stg:'–'}</td></tr>`};
+  const row=w=>{const x=d[w],tr=winTide(k,d.d,w),on=w===st.win,y=dayWind(d,w);return`<tr class="${on?'on':''}"><th scope="row">${WIN[w][2]}</th><td>${x&&x.t!=null?x.t+'°':'–'}</td><td>${x&&d.zones?Object.keys(ZN).filter(z=>d.zones[z]&&d.zones[z][w]).map(z=>{const q=d.zones[z][w];return`${ZN[z]}: <b>${esc(q.dir)} ${q.ws}</b>, gusts ${q.wg}`}).join('<br>'):x?`${esc(x.dir)} ${x.ws}, gusts ${x.wg}`:old(w)?'Past':y?`${esc(y.dir)} ${y.ws}, gusts ${y.wg}`:any?'Past':'Not out yet'}</td><td>${tr?fmt(tr.mn)+', '+tr.stg:'–'}</td></tr>`};
   const cell=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
-  return`<div class="dc"><h3>${dLab(d.d,true)}</h3>${(d.adv||[]).map(a=>`<div class="adv">${esc(a)}</div>`).join('')}<div class="dg">${cell('Conditions',d.sky?esc(d.sky):out?'Beyond the forecast':'See notes')}${cell('High',hi?esc(hi)+(/\d$/.test(hi)?'°F':''):'Not out yet')}${cell('Morning low',d.lo!=null?d.lo+'°F':'Not out yet')}${cell('Rain',d.rain!=null?d.rain+'%'+(d.thunder?', storms possible':''):'Not out yet')}${cell('Sunrise / sunset',s[0]+' / '+s[1])}${d.front?cell('Front','Passing this day'):''}</div>
+  return`<div class="dc"><h3>${dLab(d.d,true)}</h3>${(d.adv||[]).map(a=>`<div class="adv">${esc(a)}</div>`).join('')}<div class="dg">${cell('Conditions',d.sky?esc(d.sky):out?'Beyond the forecast':'See notes')}${cell('High',hi?esc(hi)+(/\d$/.test(hi)?'°F':''):'Not out yet')}${cell('Morning low',d.lo!=null?d.lo+'°F':'Not out yet')}${cell('Rain',d.rainIn!=null?(d.rainIn>=.1?'About '+d.rainIn+' in':d.rainIn>0?'Trace':'Little or none'):d.rain!=null?d.rain+'%'+(d.thunder?', storms possible':''):'Not out yet')}${cell('Sunrise / sunset',s[0]+' / '+s[1])}${d.front?cell('Front',d.frontW?'Passing: '+d.frontW.map(w=>WIN[w][2].toLowerCase()).join(', '):'Passing this day'):''}</div>
   <table><thead><tr><th></th><th>Temp</th><th>Wind (mph)</th><th>Lowest tide</th></tr></thead><tbody>${['am','md','pm'].map(row).join('')}</tbody></table>${tideBox(k,d)}${st.area==='galveston'?tideBox('F',d):''}
   ${sd?`<p>Wind could shift the water about ${fmt(sd)} from the predicted tide (estimated).</p>`:''}${d.lo!=null&&d.lo<=50&&!old('am')?'<p>Cold morning. Wear the PFD and dress for falling in.</p>':''}${nt.map(n=>`<p>${esc(n)}</p>`).join('')}${d.conf==='med'?'<p class="mu">Less certain: this far out, numbers can change a lot.</p>':''}</div>`}
 function renderFC(){
   const D=dayList();
-  $('fcstamp').textContent='Forecast pulled '+FC.updatedText+' · NWS + '+((FC.sources||[]).some(s=>/windy/i.test(s))?'windy.app + ':'')+'NOAA tides';
-  $('days').innerHTML=D.map((d,i)=>{const n=dayBar(i);const tot=n.g+n.y+n.r+n.u||1;const w=dayWind(d,'am')||dayWind(d,'pm');const hz=d.conf==='outlook'?'Outlook only':(d.thunder>=40?'Storms':(d.adv&&d.adv.length?'Advisory':(d.front?'Front':(d.rain>=40?'Rain':''))));
+  $('fcstamp').textContent='Forecast pulled '+FC.updatedText+' · windy.app + NOAA tides';
+  $('days').innerHTML=D.map((d,i)=>{const n=dayBar(i);const tot=n.g+n.y+n.r+n.u||1;const w=dayWind(d,'am')||dayWind(d,'pm');const hz=d.conf==='outlook'?'Outlook only':(d.thunder>=40?'Storms':(d.adv&&d.adv.length?'Advisory':(d.front?'Front':(d.rain>=40||d.rainIn>=.25?'Rain':''))));
     return`<button class="day${d.conf==='outlook'?' out':''}" data-i="${i}" aria-pressed="${st.mode==='fc'&&st.day===i}"><b>${dLab(d.d)}</b><span class="w">${w?esc(w.dir)+' '+w.ws+'–'+w.wg:(d.conf==='outlook'?'No wind yet':'Wind TBD')}</span><br>${n.g} go<div class="hz">${hz}</div><div class="bar"><i style="width:${n.g/tot*100}%;background:var(--go)"></i><i style="width:${n.y/tot*100}%;background:var(--maybe)"></i><i style="width:${n.r/tot*100}%;background:var(--no)"></i><i style="width:${n.u/tot*100}%;background:#8a969c"></i></div></button>`}).join('')+`<button class="day man" data-m="1" aria-pressed="${st.mode!=='fc'}"><b>Manual</b>Set wind & tide yourself</button>`;
   document.querySelectorAll('#wins button').forEach(b=>{b.setAttribute('aria-pressed',st.mode==='fc'&&b.dataset.w===st.win)});
   if(st.mode!=='fc'){$('fcinfo').textContent='Using the conditions you set by hand below.';return}
   const d=D[st.day];const wd=dayWind(d,st.win);const tr=winTide(mainSt(),d.d,st.win);const sd=d.conf==='outlook'?0:setdown(d,wd);
   // sync controls for display
-  if(wd){st.dir=wd.dir;st.ws=wd.ws;st.wg=wd.wg}st.front=!!d.front;if(tr){st.tl=Math.round((tr.mn+sd)*10)/10;st.stage=tr.stg}
+  if(wd){st.dir=wd.dir;st.ws=wd.ws;st.wg=wd.wg}st.front=frontIn(d,st.win);if(tr){st.tl=Math.round((tr.mn+sd)*10)/10;st.stage=tr.stg}
   $('fcinfo').innerHTML=dayCard(d,sd);
 }
 $('groups').addEventListener('click',e=>{const b=e.target.closest('.it');if(b){openPop(+b.dataset.i);$('wrap').scrollIntoView({behavior:'smooth',block:'start'})}});
